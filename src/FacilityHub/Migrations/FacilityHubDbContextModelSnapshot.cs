@@ -186,7 +186,10 @@ namespace FacilityHub.Migrations
                     b.Property<DateTimeOffset>("FiledAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("FiledById")
+                    b.Property<Guid?>("FiledById")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("FilerId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Location")
@@ -225,6 +228,8 @@ namespace FacilityHub.Migrations
                     b.HasIndex("FacilityId");
 
                     b.HasIndex("FiledById");
+
+                    b.HasIndex("FilerId");
 
                     b.ToTable("Issues");
                 });
@@ -401,13 +406,17 @@ namespace FacilityHub.Migrations
 
                     b.HasOne("FacilityHub.Models.Data.Tenant", "FiledBy")
                         .WithMany()
-                        .HasForeignKey("FiledById")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("FiledById");
+
+                    b.HasOne("FacilityHub.Models.Data.User", "Filer")
+                        .WithMany()
+                        .HasForeignKey("FilerId");
 
                     b.Navigation("Facility");
 
                     b.Navigation("FiledBy");
+
+                    b.Navigation("Filer");
                 });
 
             modelBuilder.Entity("FacilityHub.Models.Data.Tenant", b =>

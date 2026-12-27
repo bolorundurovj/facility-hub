@@ -25,7 +25,13 @@ describe('IssueDetailsComponent', () => {
 
   const open = async (userId: string, status = IssueStatus.FILED) => {
     TestBed.inject(AuthService).updateUser({ id: userId });
-    vi.mocked(issues.getOne).mockResolvedValue(anIssue({ status, filerUserId: 'tenant-1' }));
+    const canManage = userId !== 'tenant-1';
+    vi.mocked(issues.getOne).mockResolvedValue(anIssue({
+      status,
+      filerUserId: 'tenant-1',
+      canManage,
+      canClose: !canManage && status === IssueStatus.REPAIRED,
+    }));
     harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/dashboard/issues/i1', IssueDetailsComponent);
     await harness.fixture.whenStable();

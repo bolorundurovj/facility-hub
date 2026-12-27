@@ -65,11 +65,11 @@ describe('FacilityDetailsComponent', () => {
       expect(buttonTexts(harness.fixture)).not.toContain('Upload Document');
     });
 
-    it('lets an owner or manager upload documents but not report an issue', async () => {
+    it('lets an owner or manager upload documents and report an issue', async () => {
       await open();
 
       expect(buttonTexts(harness.fixture)).toContain('Upload Document');
-      expect(buttonTexts(harness.fixture)).not.toContain('Report Issue');
+      expect(buttonTexts(harness.fixture)).toContain('Report Issue');
     });
 
     it('offers to add tenant details when the facility has no tenant', async () => {

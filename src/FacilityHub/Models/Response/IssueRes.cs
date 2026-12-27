@@ -38,4 +38,8 @@ public class IssueRes
     public TimeOnly? ScheduledRepairStartTime { get; set; }
 
     public TimeOnly? ScheduledRepairEndTime { get; set; }
+
+    public bool CanClose { get; set; }
+
+    public bool CanManage { get; set; }
 }

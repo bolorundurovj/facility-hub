@@ -53,6 +53,78 @@ public class IssueNotificationTests(ApiFixture api) : IntegrationTest(api)
     }
 
     [Fact]
+    public async Task FilingByAManagerNotifiesOtherManagersAndOwnersButNotTheFiler()
+    {
+        var scenario = await CreateScenarioAsync();
+
+        var reported = await scenario.Manager.PostAsync("/api/issues/report", IssueRequest(scenario.FacilityId))
+            .JsonAsync(201);
+        var issueId = reported.Id();
+        var code = reported.Text("code")!;
+
+        IssueEmailsTo(scenario.Manager.EmailAddress, code).Must().BeEmpty();
+        AssertStatusEmail(scenario.Owner.EmailAddress, code, issueId, "Filed", "Olu");
+        IssueEmailsTo(scenario.Tenant.EmailAddress, code).Must().BeEmpty();
+        IssueEmailsTo(scenario.Stranger.EmailAddress, code).Must().BeEmpty();
+    }
+
+    [Fact]
+    public async Task LaterTransitionsNotifyTheFilerAndTheTenantWhenAManagerFiledTheIssue()
+    {
+        var scenario = await CreateScenarioAsync();
+        var reported = await scenario.Manager.PostAsync("/api/issues/report", IssueRequest(scenario.FacilityId))
+            .JsonAsync(201);
+        var issueId = reported.Id();
+        var code = reported.Text("code")!;
+        var path = $"/api/issues/{issueId}";
+
+        await scenario.Owner.PatchAsync($"{path}/validate", new { notes = "Seen" }).StatusAsync(200);
+        AssertStatusEmail(scenario.Manager.EmailAddress, code, issueId, "Validated", "Mary");
+        AssertStatusEmail(scenario.Tenant.EmailAddress, code, issueId, "Validated", "Tara");
+        IssueEmailsTo(scenario.Owner.EmailAddress, code).Must().HaveCount(1);
+
+        await scenario.Owner.PatchAsync($"{path}/schedule-repair",
+            new { notes = "Booked", repairerName = "Bob", repairerPhoneNumber = "0900" }).StatusAsync(200);
+        AssertStatusEmail(scenario.Manager.EmailAddress, code, issueId, "Repair scheduled", "Mary", expectedCount: 2);
+        AssertStatusEmail(scenario.Tenant.EmailAddress, code, issueId, "Repair scheduled", "Tara", expectedCount: 2);
+
+        await scenario.Owner.PatchAsync($"{path}/mark-as-repaired", new { notes = "Done" }).StatusAsync(200);
+        AssertStatusEmail(scenario.Manager.EmailAddress, code, issueId, "Repaired", "Mary", expectedCount: 3);
+        AssertStatusEmail(scenario.Tenant.EmailAddress, code, issueId, "Repaired", "Tara", expectedCount: 3);
+
+        IssueEmailsTo(scenario.Owner.EmailAddress, code).Must().HaveCount(1);
+        IssueEmailsTo(scenario.Stranger.EmailAddress, code).Must().BeEmpty();
+    }
+
+    [Fact]
+    public async Task StatusChangesOnAVacantFacilityNotifyTheFiler()
+    {
+        var manager = await RegisterAsync("Mary", "Manager");
+        var owner = await RegisterAsync("Olu", "Owner");
+        var facilityId = await CreateFacilityAsync(manager);
+        await AddOwnerAsync(manager, facilityId, owner);
+
+        var reported = await manager.PostAsync("/api/issues/report", IssueRequest(facilityId)).JsonAsync(201);
+        var issueId = reported.Id();
+        var code = reported.Text("code")!;
+        var path = $"/api/issues/{issueId}";
+
+        IssueEmailsTo(manager.EmailAddress, code).Must().BeEmpty();
+        AssertStatusEmail(owner.EmailAddress, code, issueId, "Filed", "Olu");
+
+        await owner.PatchAsync($"{path}/validate", new { }).StatusAsync(200);
+        AssertStatusEmail(manager.EmailAddress, code, issueId, "Validated", "Mary");
+
+        await owner.PatchAsync($"{path}/schedule-repair", new { }).StatusAsync(200);
+        await owner.PatchAsync($"{path}/mark-as-repaired", new { }).StatusAsync(200);
+        await owner.PatchAsync($"{path}/close").StatusAsync(200);
+
+        AssertStatusEmail(manager.EmailAddress, code, issueId, "Closed", "Mary", expectedCount: 4);
+        IssueEmailsTo(owner.EmailAddress, code).Must().HaveCount(1);
+        (await IssueStatusAsync(issueId)).Must().Be(IssueStatus.Closed);
+    }
+
+    [Fact]
     public async Task ClosingAnIssueConfirmsToTheTenantAndNotifiesManagersAndOwners()
     {
         var scenario = await CreateScenarioAsync();

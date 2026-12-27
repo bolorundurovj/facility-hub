@@ -21,9 +21,12 @@ public class IssueService(
             .AsNoTracking()
             .Include(x => x.Facility)
             .Include(x => x.FiledBy)
+            .Include(x => x.FiledBy!.User)
+            .Include(x => x.Filer)
             .Where(x =>
-                // you are referenced in the issue
-                x.FiledBy.User!.Id == userId
+                // you filed the issue, or you are the tenant it was filed against
+                x.Filer!.Id == userId
+                || x.FiledBy!.User!.Id == userId
                 // or you manage the facility the report is on
                 || managedFacilityIds.Contains(x.Facility.Id)
             )
@@ -35,10 +38,13 @@ public class IssueService(
         var managedFacilityIds = await GetManagedFacilityIds(userId);
         return await dbContext.Issues
             .AsNoTracking()
+            .Include(x => x.FiledBy)
+            .Include(x => x.Filer)
             .Where(x => x.Facility.Id == facilityId)
             .Where(x =>
-                // you are referenced in the issue
-                x.FiledBy.User!.Id == userId
+                // you filed the issue, or you are the tenant it was filed against
+                x.Filer!.Id == userId
+                || x.FiledBy!.User!.Id == userId
                 // or you manage the facility the report is on
                 || managedFacilityIds.Contains(x.Facility.Id)
             )
@@ -50,23 +56,28 @@ public class IssueService(
         var managedFacilityIds = await GetManagedFacilityIds(userId);
         return await dbContext.Issues
             .Include(x => x.Facility)
+            .ThenInclude(x => x.Owners)
+            .Include(x => x.Facility)
+            .ThenInclude(x => x.Managers)
             .Include(x => x.FiledBy)
-            .Include(x => x.FiledBy.User)
+            .Include(x => x.FiledBy!.User)
+            .Include(x => x.Filer)
             .Where(x =>
-                // you are referenced in the issue
-                x.FiledBy.User!.Id == userId
+                // you filed the issue, or you are the tenant it was filed against
+                x.Filer!.Id == userId
+                || x.FiledBy!.User!.Id == userId
                 // or you manage the facility the report is on
                 || managedFacilityIds.Contains(x.Facility.Id)
             )
             .FirstOrDefaultAsync(x => x.Id == issueId);
     }
 
-    public async Task<Issue> Create(Facility facility, DateTimeOffset occurredAt, string description,
+    public async Task<Issue> Create(Facility facility, User filer, DateTimeOffset occurredAt, string description,
         string location, string? remedialAction)
     {
-        var issue = facility.ReportIssue(occurredAt, description, location, remedialAction);
+        var issue = facility.ReportIssue(filer, occurredAt, description, location, remedialAction);
         await dbContext.SaveChangesAsync();
-        await NotifyStatusChanged(issue, facility.Tenant?.User);
+        await NotifyStatusChanged(issue, filer);
 
         return issue;
     }
@@ -76,8 +87,9 @@ public class IssueService(
         var managedFacilityIds = await GetManagedFacilityIds(userId);
         return await dbContext.Issues
             .Where(x =>
-                // you are referenced in the issue
-                x.FiledBy.User!.Id == userId
+                // you filed the issue, or you are the tenant it was filed against
+                x.Filer!.Id == userId
+                || x.FiledBy!.User!.Id == userId
                 // or you manage the facility the report is on
                 || managedFacilityIds.Contains(x.Facility.Id)
             )
@@ -92,8 +104,9 @@ public class IssueService(
         return await dbContext.Issues
             .Where(x => x.Id == issueId)
             .Where(x =>
-                // you are referenced in the issue
-                x.FiledBy.User!.Id == userId
+                // you filed the issue, or you are the tenant it was filed against
+                x.Filer!.Id == userId
+                || x.FiledBy!.User!.Id == userId
                 // or you manage the facility the report is on
                 || managedFacilityIds.Contains(x.Facility.Id)
             )
@@ -161,8 +174,9 @@ public class IssueService(
         var managedFacilityIds = await GetManagedFacilityIds(userId);
         var issues = await dbContext.Issues
             .Where(x =>
-                // you are referenced in the issue
-                x.FiledBy.User!.Id == userId
+                // you filed the issue, or you are the tenant it was filed against
+                x.Filer!.Id == userId
+                || x.FiledBy!.User!.Id == userId
                 // or you manage the facility the report is on
                 || managedFacilityIds.Contains(x.Facility.Id)
             )
@@ -191,8 +205,9 @@ public class IssueService(
         {
             var stored = await dbContext.Issues
                 .AsNoTracking()
+                .Include(x => x.Filer)
                 .Include(x => x.FiledBy)
-                .ThenInclude(x => x.User)
+                .ThenInclude(x => x!.User)
                 .Include(x => x.Facility)
                 .ThenInclude(x => x.Managers)
                 .Include(x => x.Facility)
@@ -244,7 +259,7 @@ public class IssueService(
                 AddFiler(recipients, issue, actor, skipActor: true);
                 break;
             case IssueStatus.Closed:
-                // The tenant receives a close confirmation even though they closed the issue.
+                // The filer and tenant receive a close confirmation even if they closed the issue.
                 AddFiler(recipients, issue, actor, skipActor: false);
                 AddManagersAndOwners(recipients, issue, actor);
                 break;
@@ -269,16 +284,35 @@ public class IssueService(
 
     private static void AddFiler(List<NotificationRecipient> recipients, Issue issue, User? actor, bool skipActor)
     {
-        var filer = issue.FiledBy;
-        var emailAddress = filer.User?.EmailAddress ?? filer.EmailAddress;
+        AddUser(recipients, issue.Filer, actor, skipActor);
+        AddTenant(recipients, issue.FiledBy, actor, skipActor);
+    }
+
+    private static void AddUser(List<NotificationRecipient> recipients, User? user, User? actor, bool skipActor)
+    {
+        if (user is null)
+            return;
+
+        if (skipActor && IsActor(user, actor))
+            return;
+
+        recipients.Add(new NotificationRecipient(user.EmailAddress, user.FullName(), user.FirstName));
+    }
+
+    private static void AddTenant(List<NotificationRecipient> recipients, Tenant? tenant, User? actor, bool skipActor)
+    {
+        if (tenant is null)
+            return;
+
+        var emailAddress = tenant.User?.EmailAddress ?? tenant.EmailAddress;
         if (string.IsNullOrWhiteSpace(emailAddress))
             return;
 
-        if (skipActor && (IsActor(filer.User, actor) || emailAddress.EmailEquals(actor?.EmailAddress)))
+        if (skipActor && (IsActor(tenant.User, actor) || emailAddress.EmailEquals(actor?.EmailAddress)))
             return;
 
-        var name = filer.User?.FullName() ?? filer.Name;
-        var firstName = filer.User?.FirstName ?? filer.Name.SplitName().FirstName;
+        var name = tenant.User?.FullName() ?? tenant.Name;
+        var firstName = tenant.User?.FirstName ?? tenant.Name.SplitName().FirstName;
         recipients.Add(new NotificationRecipient(emailAddress, name, firstName));
     }
 

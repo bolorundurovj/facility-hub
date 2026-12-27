@@ -45,6 +45,8 @@ export interface IssueRes {
   scheduledRepairDate?: string;
   scheduledRepairStartTime?: string;
   scheduledRepairEndTime?: string;
+  canClose?: boolean;
+  canManage?: boolean;
 }
 
 export interface DocumentUploadPayload {
