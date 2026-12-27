@@ -73,9 +73,10 @@ public class IssueService(
     }
 
     public async Task<Issue> Create(Facility facility, User filer, DateTimeOffset occurredAt, string description,
-        string location, string? remedialAction)
+        string location, string? remedialAction, IssuePriority priority, IssueCategory category)
     {
-        var issue = facility.ReportIssue(filer, occurredAt, description, location, remedialAction);
+        var issue = facility.ReportIssue(filer, occurredAt, description, location, remedialAction, priority,
+            category);
         await dbContext.SaveChangesAsync();
         await NotifyStatusChanged(issue, filer);
 
@@ -167,6 +168,12 @@ public class IssueService(
         issue.Close(tenantUser);
         await dbContext.SaveChangesAsync();
         await NotifyStatusChanged(issue, tenantUser);
+    }
+
+    public async Task ChangePriority(Issue issue, IssuePriority priority)
+    {
+        issue.ChangePriority(priority);
+        await dbContext.SaveChangesAsync();
     }
 
     public async Task<List<IssueLogEntry>> GetLogs(Guid userId, Guid issueId)

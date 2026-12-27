@@ -1,4 +1,4 @@
-﻿import { DocumentRes, DocumentType, IssueRes, IssueStatus } from '../app/models';
+﻿import { DocumentRes, DocumentType, IssueCategory, IssuePriority, IssueRes, IssueStatus } from '../app/models';
 
 export const anIssue = (overrides: Partial<IssueRes> = {}): IssueRes => ({
   id: 'i1',
@@ -9,6 +9,8 @@ export const anIssue = (overrides: Partial<IssueRes> = {}): IssueRes => ({
   description: 'Leaking tap',
   location: 'Kitchen',
   status: IssueStatus.FILED,
+  priority: IssuePriority.MEDIUM,
+  category: IssueCategory.PLUMBING,
   filerUserId: 'tenant-1',
   filerName: 'Ada Lovelace',
   filedAt: '2026-12-01T10:00:00Z',

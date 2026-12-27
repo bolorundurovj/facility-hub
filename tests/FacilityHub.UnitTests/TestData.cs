@@ -1,3 +1,4 @@
+using FacilityHub.Enums;
 using FacilityHub.Models.Data;
 using FacilityHub.Models.DTOs;
 
@@ -26,6 +27,7 @@ internal static class TestData
         var facility = Facility();
         facility.SetTenant(tenantUser);
         return facility.ReportIssue(filer ?? tenantUser ?? facility.Managers.Single(),
-            DateTimeOffset.UtcNow.AddHours(-1), "The tap leaks", "Kitchen", "Closed the valve");
+            DateTimeOffset.UtcNow.AddHours(-1), "The tap leaks", "Kitchen", "Closed the valve",
+            IssuePriority.Medium, IssueCategory.Plumbing);
     }
 }

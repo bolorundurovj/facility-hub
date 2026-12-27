@@ -114,6 +114,8 @@ public class MappingsTests
         response.FilerName.Must().Be("Grace Hopper");
         response.FilerTenantId.VerifyNullable().NotBeNull();
         response.Status.Must().Be(IssueStatus.RepairScheduled);
+        response.Priority.Must().Be(IssuePriority.Medium);
+        response.Category.Must().Be(IssueCategory.Plumbing);
         response.Code.Must().Be(issue.Code);
         response.Location.Must().Be("Kitchen");
         response.Repairer.VerifyNullable().NotBeNull();
@@ -143,7 +145,8 @@ public class MappingsTests
     {
         var manager = TestData.User();
         var facility = TestData.Facility(manager);
-        var issue = facility.ReportIssue(manager, DateTimeOffset.UtcNow, "Broken window", "Hall", null);
+        var issue = facility.ReportIssue(manager, DateTimeOffset.UtcNow, "Broken window", "Hall", null,
+            IssuePriority.Medium, IssueCategory.Other);
 
         var response = _mapper.Map<IssueRes>(issue);
 

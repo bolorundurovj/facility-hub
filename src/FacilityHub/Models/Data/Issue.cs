@@ -27,6 +27,10 @@ public class Issue : Entity
 
     public IssueStatus Status { get; private set; }
 
+    public IssuePriority Priority { get; private set; }
+
+    public IssueCategory Category { get; private set; }
+
     public List<Document> Documents { get; set; } = [];
 
     public List<IssueLogEntry> Log { get; private set; } = [];
@@ -50,13 +54,15 @@ public class Issue : Entity
 #pragma warning restore CS8618
 
     public Issue(Facility facility, User filer, DateTimeOffset occurredAt, string description, string location,
-        string? remedialAction)
+        string? remedialAction, IssuePriority priority, IssueCategory category)
     {
         Facility = facility;
         OccurredAt = occurredAt;
         Description = description;
         Location = location;
         RemedialAction = remedialAction;
+        Priority = priority;
+        Category = category;
         FiledBy = facility.Tenant;
         Filer = filer;
 
@@ -68,6 +74,8 @@ public class Issue : Entity
     }
 
     public void AddDocument(Document document) => Documents.Add(document);
+
+    public void ChangePriority(IssuePriority priority) => Priority = priority;
 
     public bool CanValidate() => Status is IssueStatus.Filed;
 

@@ -14,6 +14,8 @@ public class IssueTests
         var issue = TestData.Issue();
 
         issue.Status.Must().Be(IssueStatus.Filed);
+        issue.Priority.Must().Be(IssuePriority.Medium);
+        issue.Category.Must().Be(IssueCategory.Plumbing);
         issue.Code.Must().Match("^[a-zA-Z0-9]{8}$");
         issue.Log.Must().HaveCount(1);
         var entry = issue.Log.Single();
@@ -38,6 +40,18 @@ public class IssueTests
         issue.CanScheduleRepair().Must().Be(canScheduleRepair);
         issue.CanMarkAsRepaired().Must().Be(canMarkAsRepaired);
         issue.CanClose(_tenantUser).Must().Be(canClose);
+    }
+
+    [Fact]
+    public void ChangePriorityUpdatesThePriority()
+    {
+        var issue = TestData.Issue();
+
+        issue.ChangePriority(IssuePriority.Emergency);
+
+        issue.Priority.Must().Be(IssuePriority.Emergency);
+        issue.Category.Must().Be(IssueCategory.Plumbing);
+        issue.Status.Must().Be(IssueStatus.Filed);
     }
 
     [Fact]
@@ -71,7 +85,7 @@ public class IssueTests
         var facility = TestData.Facility(_manager);
         facility.SetTenant(_tenantUser);
         var issue = facility.ReportIssue(_manager, DateTimeOffset.UtcNow.AddHours(-1), "The tap leaks", "Kitchen",
-            null);
+            null, IssuePriority.Medium, IssueCategory.Plumbing);
         issue.Validate(_manager, null);
         issue.ScheduleRepair(_manager, null, null, null!);
         issue.MarkRepaired(_manager, null);
@@ -89,7 +103,7 @@ public class IssueTests
         var facility = TestData.Facility(_manager);
         facility.AddOwner(owner);
         var issue = facility.ReportIssue(_manager, DateTimeOffset.UtcNow.AddHours(-1), "The tap leaks", "Kitchen",
-            null);
+            null, IssuePriority.Medium, IssueCategory.Plumbing);
         issue.Validate(_manager, null);
         issue.ScheduleRepair(_manager, null, null, null!);
         issue.MarkRepaired(_manager, null);

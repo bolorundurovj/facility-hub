@@ -9,7 +9,7 @@ import { provideTestHttp } from '../../../testing/providers';
 import { aDocument, anIssue } from '../../../testing/data';
 import { buttonTexts } from '../../../testing/dom';
 
-const ACTIONS = [ 'Mark As Duplicate', 'Mark As Validated', 'Schedule Repair', 'Mark As Repaired', 'Confirm Issue Resolved', 'Reopen Issue' ];
+const ACTIONS = [ 'Mark As Duplicate', 'Mark As Validated', 'Schedule Repair', 'Mark As Repaired', 'Change Priority', 'Confirm Issue Resolved', 'Reopen Issue' ];
 
 describe('IssueDetailsComponent', () => {
   let harness: RouterTestingHarness;
@@ -52,12 +52,12 @@ describe('IssueDetailsComponent', () => {
 
   describe('actions offered', () => {
     it.each([
-      { status: IssueStatus.FILED, offered: [ 'Mark As Duplicate', 'Mark As Validated' ] },
-      { status: IssueStatus.VALIDATED, offered: [ 'Schedule Repair' ] },
-      { status: IssueStatus.REPAIR_SCHEDULED, offered: [ 'Mark As Repaired' ] },
-      { status: IssueStatus.REPAIRED, offered: [] },
-      { status: IssueStatus.CLOSED, offered: [] },
-      { status: IssueStatus.DUPLICATE, offered: [] },
+      { status: IssueStatus.FILED, offered: [ 'Mark As Duplicate', 'Mark As Validated', 'Change Priority' ] },
+      { status: IssueStatus.VALIDATED, offered: [ 'Schedule Repair', 'Change Priority' ] },
+      { status: IssueStatus.REPAIR_SCHEDULED, offered: [ 'Mark As Repaired', 'Change Priority' ] },
+      { status: IssueStatus.REPAIRED, offered: [ 'Change Priority' ] },
+      { status: IssueStatus.CLOSED, offered: [ 'Change Priority' ] },
+      { status: IssueStatus.DUPLICATE, offered: [ 'Change Priority' ] },
     ])('to a manager on a $status issue: $offered', async ({ status, offered }) => {
       await open('manager-1', status);
 
