@@ -46,9 +46,10 @@ describe('FacilityDetailsComponent', () => {
     vi.spyOn(facilities, 'getOne').mockRejectedValue('Not found');
     const fixture = TestBed.createComponent(FacilityDetailsComponent);
 
-    await expect(fixture.componentInstance.ngOnInit()).rejects.toBe('Not found');
+    await fixture.componentInstance.ngOnInit();
 
     expect(fixture.componentInstance.isLoading).toBe(false);
+    expect(fixture.componentInstance.loadError).toBe('Not found');
   });
 
   it('centres the map on the facility, with latitude first', async () => {
@@ -61,35 +62,35 @@ describe('FacilityDetailsComponent', () => {
     it('lets the tenant report an issue but not upload documents', async () => {
       await open({ isTenant: true, tenant: { name: 'Ada', emailAddress: 'ada@example.com' } });
 
-      expect(buttonTexts(harness.fixture)).toContain('Report Issue');
-      expect(buttonTexts(harness.fixture)).not.toContain('Upload Document');
+      expect(buttonTexts(harness.fixture)).toContain('Report issue');
+      expect(buttonTexts(harness.fixture)).not.toContain('Upload document');
     });
 
     it('lets an owner or manager upload documents and report an issue', async () => {
       await open();
 
-      expect(buttonTexts(harness.fixture)).toContain('Upload Document');
-      expect(buttonTexts(harness.fixture)).toContain('Report Issue');
+      expect(buttonTexts(harness.fixture)).toContain('Upload document');
+      expect(buttonTexts(harness.fixture)).toContain('Report issue');
     });
 
     it('offers to add tenant details when the facility has no tenant', async () => {
       await open();
 
-      expect(buttonTexts(harness.fixture)).toContain('Add Tenant Details');
+      expect(buttonTexts(harness.fixture)).toContain('Add tenant details');
     });
 
     it('shows the tenant instead when there is one', async () => {
       await open({ tenant: { name: 'Ada Lovelace', emailAddress: 'ada@example.com' } });
 
       expect(page()).toContain('Ada Lovelace');
-      expect(buttonTexts(harness.fixture)).not.toContain('Add Tenant Details');
+      expect(buttonTexts(harness.fixture)).not.toContain('Add tenant details');
     });
   });
 
-  it('opens an issue when its row is clicked', async () => {
+  it('opens an issue from its code link', async () => {
     await open();
 
-    (harness.routeNativeElement!.querySelector('tr.issue-table-row') as HTMLElement).click();
+    (harness.routeNativeElement!.querySelector('a.issue-code-link') as HTMLElement).click();
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/dashboard/issues/i1');

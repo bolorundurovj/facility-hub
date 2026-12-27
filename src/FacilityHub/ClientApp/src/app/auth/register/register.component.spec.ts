@@ -39,7 +39,7 @@ describe('RegisterComponent', () => {
     [ { ...valid, emailAddress: 'ada@' }, 'Email address is invalid' ],
     [ { ...valid, password: '' }, 'A password is required' ],
     [ { ...valid, confirmPassword: '' }, 'A password confirmation is required' ],
-    [ { ...valid, password: 'weakpass', confirmPassword: 'weakpass' }, 'A password must be at least 8 chars long with a capital letter, number and special char' ],
+    [ { ...valid, password: 'weakpass', confirmPassword: 'weakpass' }, 'Use at least 8 characters, including a capital letter, a number and a special character.' ],
     [ { ...valid, confirmPassword: 'Secret2!' }, 'Password and confirmation do not match' ],
   ])('shows a validation message for %o', async (form, message) => {
     const register = vi.spyOn(auth, 'register');

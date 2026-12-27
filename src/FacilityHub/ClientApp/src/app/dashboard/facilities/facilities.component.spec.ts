@@ -30,8 +30,10 @@ describe('FacilitiesComponent', () => {
     expect(page()).toContain('Block A');
   });
 
-  it('opens a facility from its Details button', async () => {
-    await clickButtonLabelled(harness.fixture, 'Details');
+  it('opens a facility from its Details link', async () => {
+    const details = harness.routeNativeElement!.querySelector('a[href="/dashboard/facilities/f1"]') as HTMLAnchorElement;
+    details.click();
+    await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/dashboard/facilities/f1');
   });
@@ -53,18 +55,18 @@ describe('FacilitiesComponent', () => {
       await typeInto(harness.fixture, 'input[name="name"]', 'Block B');
       await typeInto(harness.fixture, 'input[name="address"]', '2 Main St');
 
-      await clickButtonLabelled(harness.fixture, 'Create Facility');
+      await clickButtonLabelled(harness.fixture, 'Create facility');
 
       expect(create).toHaveBeenCalledWith({ name: 'Block B', address: '2 Main St' });
       expect(page()).toContain('Block B');
       expect(component.isNewModalVisible).toBe(false);
-      expect(showSuccess).toHaveBeenCalledWith('Facility successfully created');
+      expect(showSuccess).toHaveBeenCalledWith('Facility created successfully');
     });
 
     it('shows the API error and keeps the form open when creating fails', async () => {
       vi.spyOn(facilities, 'create').mockRejectedValue('Name is required');
 
-      await clickButtonLabelled(harness.fixture, 'Create Facility');
+      await clickButtonLabelled(harness.fixture, 'Create facility');
 
       expect(text(harness.fixture, 'c-alert')).toBe('Name is required');
       expect(component.isNewModalVisible).toBe(true);

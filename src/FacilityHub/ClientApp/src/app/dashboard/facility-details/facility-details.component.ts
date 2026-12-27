@@ -7,14 +7,15 @@ import {
   IssuesService,
   NotificationService
 } from '../../services';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import * as Leaflet from 'leaflet';
 import {
+  createMarker,
   getLayers,
   mapDocumentTypeToText,
   mapIssueCategoryToText,
   mapIssuePriorityToColour,
-  mapIssueStatusToColour,
+  mapIssueStatusToBadgeClass,
   mapIssueStatusToText
 } from '../../utils';
 import { Location } from '@angular/common';
@@ -64,6 +65,7 @@ interface FacilityIssuePayload {
 })
 export class FacilityDetailsComponent implements OnInit {
   isLoading = true;
+  loadError: string | undefined;
   icons = { cilCloudUpload, cilNoteAdd, cilCloudDownload, cilTrash, cilArrowLeft, cilUserPlus };
 
   facilityId?: string;
@@ -89,14 +91,25 @@ export class FacilityDetailsComponent implements OnInit {
   constructor(title: Title, private facilityService: FacilitiesService, private route: ActivatedRoute,
               private location: Location, private notificationService: NotificationService,
               private downloadService: FileDownloadService, private invitationService: InvitationsService,
-              private issueService: IssuesService, private router: Router) {
-    title.setTitle('Facility Details | Facility Hub');
+              private issueService: IssuesService) {
+    title.setTitle('Facility details | Facility Hub');
   }
 
   protected readonly mapDocumentTypeToText = mapDocumentTypeToText;
+  protected readonly getIssueBadgeClass = mapIssueStatusToBadgeClass;
+  protected readonly mapIssueStatusToText = mapIssueStatusToText;
+  protected readonly mapIssuePriorityToColour = mapIssuePriorityToColour;
+  protected readonly mapIssueCategoryToText = mapIssueCategoryToText;
+  protected readonly issuePriorities = Object.values(IssuePriority);
+  protected readonly issueCategories = Object.values(IssueCategory);
 
   async ngOnInit() {
+    await this.load();
+  }
+
+  async load() {
     this.isLoading = true;
+    this.loadError = undefined;
 
     try {
       const facilityId = this.route.snapshot.params['facilityId'];
@@ -106,6 +119,9 @@ export class FacilityDetailsComponent implements OnInit {
       this.issues = await this.facilityService.getOneIssues(facilityId);
 
       this.facilityId = facilityId;
+    } catch (e: any) {
+      this.facility = undefined;
+      this.loadError = typeof e === 'string' ? e : 'The facility could not be loaded.';
     } finally {
       this.isLoading = false;
     }
@@ -116,6 +132,9 @@ export class FacilityDetailsComponent implements OnInit {
   }
 
   showDocumentModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
+    this.newDocPayload = {};
     this.isNewDocModalVisible = true;
   }
 
@@ -146,6 +165,8 @@ export class FacilityDetailsComponent implements OnInit {
   dismissDocumentModal() {
     this.isNewDocModalVisible = false;
     this.newDocPayload = {};
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   documentSelected(event: any) {
@@ -156,21 +177,28 @@ export class FacilityDetailsComponent implements OnInit {
     return {
       layers: [
         ...getLayers(),
-        new Leaflet.Marker(
-          new Leaflet.LatLng(facility.location.latitude, facility.location.longitude),
-          {
-            icon: new Leaflet.Icon({
-              iconSize: [ 50, 50 ],
-              iconAnchor: [ 0, 0 ],
-              iconUrl: 'assets/icons/marker.png',
-            })
-          })
+        createMarker(facility.location.latitude, facility.location.longitude)
       ],
       minZoom: 10,
       maxZoom: 18,
       zoom: 17,
       center: new Leaflet.LatLng(facility.location.latitude, facility.location.longitude)
     };
+  }
+
+  onMapReady(map: Leaflet.Map) {
+    if (!this.facility?.location) {
+      return;
+    }
+
+    setTimeout(() => {
+      if (!map.getContainer()?.isConnected || !this.facility?.location) {
+        return;
+      }
+
+      map.invalidateSize();
+      map.setView([ this.facility.location.latitude, this.facility.location.longitude ], 17);
+    });
   }
 
   async downloadFile(document: DocumentRes) {
@@ -193,12 +221,17 @@ export class FacilityDetailsComponent implements OnInit {
   }
 
   showNewTenantModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
+    this.newTenantPayload = {};
     this.isNewTenantModalVisible = true;
   }
 
   dismissNewTenantModal() {
     this.isNewTenantModalVisible = false;
     this.newTenantPayload = {};
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   async inviteTenant() {
@@ -223,13 +256,17 @@ export class FacilityDetailsComponent implements OnInit {
   }
 
   showNewIssueModal() {
-    this.isReportModalVisible = true;
+    this.hasError = false;
+    this.errorMessage = undefined;
     this.newIssuePayload = { priority: IssuePriority.MEDIUM };
+    this.isReportModalVisible = true;
   }
 
   dismissNewIssueModal() {
     this.isReportModalVisible = false;
     this.newIssuePayload = {};
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   async reportIssue() {
@@ -238,7 +275,7 @@ export class FacilityDetailsComponent implements OnInit {
 
     try {
       const response = await this.issueService.report(this.facilityId!, this.newIssuePayload);
-      this.issues.unshift(response)
+      this.issues.unshift(response);
 
       this.dismissNewIssueModal();
       this.notificationService.showSuccess('Report successfully filed');
@@ -249,15 +286,4 @@ export class FacilityDetailsComponent implements OnInit {
       this.isFilingReport = false;
     }
   }
-
-  async goToDetails(issue: IssueRes) {
-    await this.router.navigate([ 'dashboard', 'issues', issue.id ]);
-  }
-
-  protected readonly getIssueColour = mapIssueStatusToColour;
-  protected readonly mapIssueStatusToText = mapIssueStatusToText;
-  protected readonly mapIssuePriorityToColour = mapIssuePriorityToColour;
-  protected readonly mapIssueCategoryToText = mapIssueCategoryToText;
-  protected readonly issuePriorities = Object.values(IssuePriority);
-  protected readonly issueCategories = Object.values(IssueCategory);
 }

@@ -49,7 +49,7 @@ describe('ResetPasswordComponent', () => {
     it.each([
       [ '', '', 'A password is required' ],
       [ 'Secret1!', '', 'A password confirmation is required' ],
-      [ 'weakpass', 'weakpass', 'A password must be at least 8 chars long with a capital letter, number and special char' ],
+      [ 'weakpass', 'weakpass', 'Use at least 8 characters, including a capital letter, a number and a special character.' ],
       [ 'Secret1!', 'Secret2!', 'Password and confirmation do not match' ],
     ])('shows a validation message for "%s" / "%s"', async (password, confirmPassword, message) => {
       const resetPassword = vi.spyOn(auth, 'resetPassword');

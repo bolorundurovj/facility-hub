@@ -9,7 +9,7 @@ import { provideTestHttp } from '../../../testing/providers';
 import { aDocument, anIssue } from '../../../testing/data';
 import { buttonTexts } from '../../../testing/dom';
 
-const ACTIONS = [ 'Mark As Duplicate', 'Mark As Validated', 'Schedule Repair', 'Mark As Repaired', 'Change Priority', 'Confirm Issue Resolved', 'Reopen Issue' ];
+const ACTIONS = [ 'Mark as duplicate', 'Mark as validated', 'Schedule repair', 'Mark as repaired', 'Change priority', 'Confirm issue resolved' ];
 
 describe('IssueDetailsComponent', () => {
   let harness: RouterTestingHarness;
@@ -52,12 +52,12 @@ describe('IssueDetailsComponent', () => {
 
   describe('actions offered', () => {
     it.each([
-      { status: IssueStatus.FILED, offered: [ 'Mark As Duplicate', 'Mark As Validated', 'Change Priority' ] },
-      { status: IssueStatus.VALIDATED, offered: [ 'Schedule Repair', 'Change Priority' ] },
-      { status: IssueStatus.REPAIR_SCHEDULED, offered: [ 'Mark As Repaired', 'Change Priority' ] },
-      { status: IssueStatus.REPAIRED, offered: [ 'Change Priority' ] },
-      { status: IssueStatus.CLOSED, offered: [ 'Change Priority' ] },
-      { status: IssueStatus.DUPLICATE, offered: [ 'Change Priority' ] },
+      { status: IssueStatus.FILED, offered: [ 'Mark as duplicate', 'Mark as validated', 'Change priority' ] },
+      { status: IssueStatus.VALIDATED, offered: [ 'Schedule repair', 'Change priority' ] },
+      { status: IssueStatus.REPAIR_SCHEDULED, offered: [ 'Mark as repaired', 'Change priority' ] },
+      { status: IssueStatus.REPAIRED, offered: [ 'Change priority' ] },
+      { status: IssueStatus.CLOSED, offered: [ 'Change priority' ] },
+      { status: IssueStatus.DUPLICATE, offered: [ 'Change priority' ] },
     ])('to a manager on a $status issue: $offered', async ({ status, offered }) => {
       await open('manager-1', status);
 
@@ -67,7 +67,7 @@ describe('IssueDetailsComponent', () => {
     it.each([
       { status: IssueStatus.VALIDATED, offered: [] },
       { status: IssueStatus.REPAIR_SCHEDULED, offered: [] },
-      { status: IssueStatus.REPAIRED, offered: [ 'Confirm Issue Resolved', 'Reopen Issue' ] },
+      { status: IssueStatus.REPAIRED, offered: [ 'Confirm issue resolved' ] },
       { status: IssueStatus.CLOSED, offered: [] },
       { status: IssueStatus.DUPLICATE, offered: [] },
     ])('to the tenant on a $status issue: $offered', async ({ status, offered }) => {
@@ -76,15 +76,15 @@ describe('IssueDetailsComponent', () => {
       expect(actions()).toEqual(offered);
     });
 
-    it('does not offer Mark As Duplicate to the tenant, because the API only allows owners and managers', async () => {
+    it('does not offer Mark as duplicate to the tenant, because the API only allows owners and managers', async () => {
       await open('tenant-1', IssueStatus.FILED);
 
       expect(actions()).toEqual([]);
     });
 
     it.each([
-      [ 'tenant-1', 'Provide Evidence' ],
-      [ 'manager-1', 'Upload Document' ],
+      [ 'tenant-1', 'Provide evidence' ],
+      [ 'manager-1', 'Upload document' ],
     ])('labels the upload button for %s as "%s"', async (userId, label) => {
       await open(userId);
 

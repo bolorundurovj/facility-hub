@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
 import { FileDownloadService, IssuesService, NotificationService } from '../../services';
 import {
-  cilArrowLeft, cilCheck, cilChevronDoubleLeft,
+  cilArrowLeft, cilCheck,
   cilChevronDoubleRight,
   cilCloudDownload,
   cilCloudUpload,
@@ -18,7 +18,7 @@ import {
   mapDocumentTypeToText,
   mapIssueCategoryToText,
   mapIssuePriorityToColour,
-  mapIssueStatusToColour,
+  mapIssueStatusToBadgeClass,
   mapIssueStatusToText
 } from '../../utils';
 import { HttpEventType } from '@angular/common/http';
@@ -48,6 +48,7 @@ interface IssueEntryRes {
 })
 export class IssueDetailsComponent implements OnInit {
   isLoading = true;
+  loadError: string | undefined;
   icons = {
     cilCloudUpload,
     cilNoteAdd,
@@ -57,7 +58,6 @@ export class IssueDetailsComponent implements OnInit {
     cilUserPlus,
     cilCheck,
     cilChevronDoubleRight,
-    cilChevronDoubleLeft,
     cilObjectUngroup
   };
 
@@ -81,7 +81,6 @@ export class IssueDetailsComponent implements OnInit {
 
   isDuplicateModalVisible = false;
   isCloseModalVisible = false;
-  isReopenModalVisible = false;
 
   isPriorityModalVisible = false;
   isUpdatingPriority = false;
@@ -90,23 +89,23 @@ export class IssueDetailsComponent implements OnInit {
   constructor(title: Title, private route: ActivatedRoute, private location: Location,
               private downloadService: FileDownloadService, private issueService: IssuesService,
               private notificationService: NotificationService) {
-    title.setTitle('Issue Details | Facility Hub');
+    title.setTitle('Issue details | Facility Hub');
   }
 
   protected readonly mapDocumentTypeToText = mapDocumentTypeToText;
-
-  protected readonly getIssueColour = mapIssueStatusToColour;
-
+  protected readonly getIssueBadgeClass = mapIssueStatusToBadgeClass;
   protected readonly mapIssueStatusToText = mapIssueStatusToText;
-
   protected readonly mapIssuePriorityToColour = mapIssuePriorityToColour;
-
   protected readonly mapIssueCategoryToText = mapIssueCategoryToText;
-
   protected readonly issuePriorities = Object.values(IssuePriority);
 
   async ngOnInit() {
+    await this.load();
+  }
+
+  async load() {
     this.isLoading = true;
+    this.loadError = undefined;
 
     try {
       const issueId = this.route.snapshot.params['issueId'];
@@ -117,6 +116,9 @@ export class IssueDetailsComponent implements OnInit {
 
       this.issueId = issueId;
       this.applyIssuePermissions();
+    } catch (e: any) {
+      this.issue = undefined;
+      this.loadError = typeof e === 'string' ? e : 'The issue could not be loaded.';
     } finally {
       this.isLoading = false;
     }
@@ -127,12 +129,17 @@ export class IssueDetailsComponent implements OnInit {
   }
 
   showDocumentModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
+    this.newDocPayload = {};
     this.isNewDocModalVisible = true;
   }
 
   dismissDocumentModal() {
     this.isNewDocModalVisible = false;
     this.newDocPayload = {};
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   documentSelected(event: any) {
@@ -191,12 +198,17 @@ export class IssueDetailsComponent implements OnInit {
   }
 
   showTransitionModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
+    this.transitionPayload = {};
     this.isTransitionModalVisible = true;
   }
 
   dismissTransitionModal() {
     this.isTransitionModalVisible = false;
     this.transitionPayload = {};
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   async transitionIssue() {
@@ -223,19 +235,19 @@ export class IssueDetailsComponent implements OnInit {
     const transition = this.getTransitionStatus();
 
     if (transition === IssueTransitions.VALIDATE) {
-      return 'Mark As Validated';
+      return 'Mark as validated';
     }
 
     if (transition === IssueTransitions.SCHEDULE_REPAIR) {
-      return 'Schedule Repair';
+      return 'Schedule repair';
     }
 
     if (transition === IssueTransitions.MARK_REPAIRED) {
-      return 'Mark As Repaired';
+      return 'Mark as repaired';
     }
 
     if (transition === IssueTransitions.CLOSE) {
-      return 'Confirm Repair Done';
+      return 'Confirm repair done';
     }
 
     return null;
@@ -246,12 +258,17 @@ export class IssueDetailsComponent implements OnInit {
   }
 
   showDuplicateModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
+    this.transitionPayload = {};
     this.isDuplicateModalVisible = true;
   }
 
   dismissDuplicateModal() {
     this.isDuplicateModalVisible = false;
     this.transitionPayload = {};
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   async markAsDuplicate() {
@@ -274,11 +291,15 @@ export class IssueDetailsComponent implements OnInit {
   }
 
   showCloseModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
     this.isCloseModalVisible = true;
   }
 
   dismissCloseModal() {
     this.isCloseModalVisible = false;
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   async markAsClosed() {
@@ -301,6 +322,8 @@ export class IssueDetailsComponent implements OnInit {
   }
 
   showPriorityModal() {
+    this.hasError = false;
+    this.errorMessage = undefined;
     this.selectedPriority = this.issue?.priority;
     this.isPriorityModalVisible = true;
   }
@@ -308,6 +331,8 @@ export class IssueDetailsComponent implements OnInit {
   dismissPriorityModal() {
     this.isPriorityModalVisible = false;
     this.selectedPriority = undefined;
+    this.hasError = false;
+    this.errorMessage = undefined;
   }
 
   async updatePriority() {

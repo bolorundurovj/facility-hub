@@ -27,11 +27,11 @@ describe('ProfileComponent', () => {
   });
 
   const changePassword = async (currentPassword: string, password: string, confirmPassword: string) => {
-    await clickButtonLabelled(harness.fixture, 'Change Password');
+    await clickButtonLabelled(harness.fixture, 'Change password');
     await typeInto(harness.fixture, 'input[name="current-password"]', currentPassword);
     await typeInto(harness.fixture, 'input[name="password"]', password);
     await typeInto(harness.fixture, 'input[name="confirm-password"]', confirmPassword);
-    await clickButtonLabelled(harness.fixture, 'Change Password', 'last');
+    await clickButtonLabelled(harness.fixture, 'Change password', 'last');
   };
 
   it('shows the profile and refreshes the stored user', () => {
@@ -41,7 +41,7 @@ describe('ProfileComponent', () => {
 
   describe('updating the profile', () => {
     it('fills the form from the current user', async () => {
-      await clickButtonLabelled(harness.fixture, 'Update Profile');
+      await clickButtonLabelled(harness.fixture, 'Update profile');
 
       expect(component.updateProfilePayload).toEqual({
         firstName: 'Ada', lastName: 'Lovelace', emailAddress: 'ada@example.com', phoneNumber: '+2348000000000'
@@ -52,10 +52,10 @@ describe('ProfileComponent', () => {
       const updated = { ...user, firstName: 'Augusta' };
       vi.spyOn(users, 'updateProfile').mockResolvedValue(updated);
       const showSuccess = vi.spyOn(notifications, 'showSuccess');
-      await clickButtonLabelled(harness.fixture, 'Update Profile');
+      await clickButtonLabelled(harness.fixture, 'Update profile');
       await typeInto(harness.fixture, 'input[name="first-name"]', 'Augusta');
 
-      await clickButtonLabelled(harness.fixture, 'Update Profile', 'last');
+      await clickButtonLabelled(harness.fixture, 'Update profile', 'last');
 
       expect(users.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ firstName: 'Augusta' }));
       expect(auth.getUser()).toEqual(updated);
@@ -65,13 +65,13 @@ describe('ProfileComponent', () => {
 
     it('shows the error and stops saving when the update fails', async () => {
       vi.spyOn(users, 'updateProfile').mockRejectedValue('Email address already in use');
+      const showError = vi.spyOn(notifications, 'showError');
       component.showUpdateProfileModal();
 
-      await component.updateProfile().catch(() => undefined);
+      await component.updateProfile();
 
       expect(component.isUpdatingProfile).toBe(false);
-      expect(component.hasError).toBe(true);
-      expect(component.errorMessage).toBe('Email address already in use');
+      expect(showError).toHaveBeenCalledWith('Email address already in use');
     });
   });
 
@@ -80,7 +80,7 @@ describe('ProfileComponent', () => {
       [ '', 'New1!pass', 'New1!pass', 'Your current password is required' ],
       [ 'Old1!pass', '', 'New1!pass', 'A new password is required' ],
       [ 'Old1!pass', 'New1!pass', '', 'A password confirmation is required' ],
-      [ 'Old1!pass', 'weakpass', 'weakpass', 'A password must be at least 8 chars long with a capital letter, number and special char' ],
+      [ 'Old1!pass', 'weakpass', 'weakpass', 'Use at least 8 characters, including a capital letter, a number and a special character.' ],
       [ 'Old1!pass', 'New1!pass', 'New2!pass', 'The new password and confirmation do not match' ],
     ])('shows a validation message for "%s" / "%s" / "%s"', async (current, password, confirm, message) => {
       const updatePassword = vi.spyOn(users, 'updatePassword');

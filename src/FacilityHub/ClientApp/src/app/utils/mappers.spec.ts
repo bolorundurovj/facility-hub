@@ -1,16 +1,16 @@
 ﻿import { IssueStatus } from '../models';
-import { mapDocumentTypeToText, mapIssueStatusToColour, mapIssueStatusToText } from './mappers';
+import { mapDocumentTypeToText, mapIssueStatusToBadgeClass, mapIssueStatusToText } from './mappers';
 
-describe('mapIssueStatusToColour', () => {
+describe('mapIssueStatusToBadgeClass', () => {
   it.each([
-    [ IssueStatus.FILED, 'info' ],
-    [ IssueStatus.VALIDATED, 'primary' ],
-    [ IssueStatus.REPAIR_SCHEDULED, 'primary' ],
-    [ IssueStatus.REPAIRED, 'success' ],
-    [ IssueStatus.CLOSED, 'success' ],
-    [ IssueStatus.DUPLICATE, 'secondary' ],
-  ])('maps %s to %s', (status, colour) => {
-    expect(mapIssueStatusToColour(status)).toBe(colour);
+    [ IssueStatus.FILED, 'status-badge-filed' ],
+    [ IssueStatus.VALIDATED, 'status-badge-validated' ],
+    [ IssueStatus.REPAIR_SCHEDULED, 'status-badge-repair-scheduled' ],
+    [ IssueStatus.REPAIRED, 'status-badge-repaired' ],
+    [ IssueStatus.CLOSED, 'status-badge-closed' ],
+    [ IssueStatus.DUPLICATE, 'status-badge-duplicate' ],
+  ])('maps %s to %s', (status, badgeClass) => {
+    expect(mapIssueStatusToBadgeClass(status)).toBe(badgeClass);
   });
 });
 
@@ -33,7 +33,7 @@ describe('mapDocumentTypeToText', () => {
 
 describe('mapIssueStatusToText', () => {
   it('adds a space to RepairScheduled', () => {
-    expect(mapIssueStatusToText('RepairScheduled')).toBe('Repair Scheduled');
+    expect(mapIssueStatusToText('RepairScheduled')).toBe('Repair scheduled');
   });
 
   it.each([ 'Filed', 'Validated', 'Repaired', 'Closed', 'Duplicate' ])('leaves %s unchanged', (status) => {

@@ -19,7 +19,7 @@ describe('LoginComponent', () => {
   });
 
   const signIn = async (emailAddress: string, password: string) => {
-    await typeInto(harness.fixture, 'input[name="emil-address"]', emailAddress);
+    await typeInto(harness.fixture, 'input[name="email-address"]', emailAddress);
     await typeInto(harness.fixture, 'input[name="password"]', password);
     await click(harness.fixture, 'button');
   };

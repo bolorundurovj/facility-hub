@@ -22,14 +22,17 @@ describe('IssuesComponent', () => {
     harness.detectChanges();
   });
 
-  const rows = () => Array.from(harness.routeNativeElement!.querySelectorAll('tr.issue-table-row')) as HTMLElement[];
+  const issueLinks = () => Array.from(harness.routeNativeElement!.querySelectorAll('a.issue-code-link')) as HTMLAnchorElement[];
 
   it('lists the issues', () => {
-    expect(rows().map(r => r.textContent)).toEqual([ expect.stringContaining('Block A'), expect.stringContaining('Block B') ]);
+    expect(issueLinks().map(link => link.closest('tr')?.textContent)).toEqual([
+      expect.stringContaining('Block A'),
+      expect.stringContaining('Block B'),
+    ]);
   });
 
-  it('opens an issue when its row is clicked', async () => {
-    rows()[1].click();
+  it('opens an issue from its code link', async () => {
+    issueLinks()[1].click();
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/dashboard/issues/i2');
