@@ -11,6 +11,7 @@ namespace FacilityHub.Services.Implementations;
 
 public class IssueService(
     FacilityHubDbContext dbContext,
+    IMediaHandlerService mediaHandlerService,
     IEmailService emailService,
     ILogger<IssueService> logger) : IIssueService
 {
@@ -129,6 +130,12 @@ public class IssueService(
         );
         issue.AddDocument(document);
         await dbContext.SaveChangesAsync();
+
+        if (mediaHandlerService.ServesThroughApplication)
+        {
+            document.SetUrl($"/api/issues/{issue.Id}/documents/{document.Id}/content");
+            await dbContext.SaveChangesAsync();
+        }
 
         return document;
     }
