@@ -86,6 +86,8 @@ Copy `src/FacilityHub/.env.example` to `src/FacilityHub/.env` and fill in the va
 | `SMTP_PASSWORD` | SMTP password, if the server needs one | |
 | `SMTP_USE_SSL` | Use TLS for SMTP. Defaults to `true`. | `true` |
 | `SENTRY_DSN` | Sentry project address. Leave it empty to turn Sentry off. | |
+| `TOKEN_ISSUER` | Issuer written into login tokens. Defaults to `facilityhub.africa`. | `facilityhub.africa` |
+| `TOKEN_AUDIENCE` | Audience written into login tokens. Defaults to `facilityhub.africa`. | `facilityhub.africa` |
 
 The application checks the settings for the active storage and email providers when it starts, and stops with a message if any required value is missing.
 
@@ -93,7 +95,13 @@ Until storage is configured, document uploads fail. Until email is configured, i
 
 Existing deployments that already set `CLOUDINARY_URL`, `MAILGUN_DOMAIN` and `MAILGUN_API_KEY` keep using Cloudinary and Mailgun.
 
-See [SELF_HOSTING.md](SELF_HOSTING.md) for the provider settings in one place.
+See [SELF_HOSTING.md](SELF_HOSTING.md) for Docker Compose and the provider settings in one place.
+
+To generate a `SECRET`:
+
+```sh
+openssl rand -base64 48
+```
 
 ### 4. Run the application
 
@@ -113,7 +121,9 @@ If the web client does not start by itself, run `npm start` in `src/FacilityHub/
 
 ## Run with Docker
 
-The image contains both the API and the web client. You need to provide a database.
+The supported way to run your own instance is Docker Compose. It starts the application and PostGIS together, keeps data in a named volume, and publishes only the application port. Follow [SELF_HOSTING.md](SELF_HOSTING.md) for installation, settings, upgrades, backups and HTTPS.
+
+The image contains both the API and the web client. You can still build and run it by hand if you already have a database:
 
 ```sh
 docker build -t facility-hub .
