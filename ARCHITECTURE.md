@@ -76,11 +76,14 @@ Filed ──► Duplicate
   │
   ▼
 Validated ──► RepairScheduled ──► Repaired ──► Closed
+                                      │
+                                      └──► Filed (filing tenant reopens with a reason)
 ```
 
 - Tenants, owners and managers can report issues on a facility they are connected to, including vacant facilities. The issue records the user who filed it.
 - Managers and owners validate a freshly filed issue (or mark it as a duplicate), schedule a repair with repairer contact details and an optional date and time window, and mark it as repaired. They can also change the priority after reviewing the report.
 - Once an issue is marked repaired, the tenant it was filed against can close it. If the facility had no tenant when the issue was filed, an owner or manager can close it.
+- The tenant who filed the issue can instead reopen a repaired issue. The issue returns to `Filed`, the tenant's reason is recorded in the log, and managers can validate and schedule it again.
 - Status-change emails name the facility and issue code, state the new status and link to the issue. Filing notifies managers and owners. Validation, repair scheduling and marking as repaired notify the user who filed the issue and the tenant it was filed against. Closing confirms to those people and notifies managers and owners. The person who made the change is not emailed, except for the close confirmation. A failed email does not undo the status change.
 - Managers and owners invite contributors, set or replace the tenant, and manage facility documents. A tenant cannot do those things.
 - An invitation can be claimed only by an account whose email address matches the invited address. Replacing a tenant expires any unclaimed tenant invitation for the previous address.
