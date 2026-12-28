@@ -3,14 +3,6 @@ import { LoginComponent } from './login/login.component';
 import { AuthRoutingModule } from './auth-routing.module';
 import { RegisterComponent } from './register/register.component';
 import { FormsModule } from '@angular/forms';
-import {
-  AlertComponent,
-  ButtonDirective,
-  FormControlDirective,
-  FormDirective,
-  FormLabelDirective,
-  FormTextDirective
-} from '@coreui/angular';
 import { AuthComponent } from './auth.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
@@ -29,13 +21,7 @@ import { RouterLink } from '@angular/router';
     AuthRoutingModule,
     SharedModule,
     RouterLink,
-    ButtonDirective,
-    FormsModule,
-    FormControlDirective,
-    FormLabelDirective,
-    FormTextDirective,
-    FormDirective,
-    AlertComponent
+    FormsModule
   ]
 })
 export class AuthModule {
