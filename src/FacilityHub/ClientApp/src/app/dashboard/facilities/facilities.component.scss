@@ -1,0 +1,42 @@
+.facility-card {
+  margin: var(--fh-space-4) var(--fh-space-2);
+}
+
+.map {
+  height: 15rem;
+}
+
+.no-location-img {
+  height: 15rem;
+  object-fit: cover;
+}
+
+.facility-address-label {
+  font-weight: bold;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fh-space-3);
+  align-items: flex-end;
+  margin: var(--fh-space-3) var(--fh-space-2) 0;
+}
+
+.filter-field {
+  min-width: 12rem;
+  flex: 1;
+}
+
+.filter-actions {
+  display: flex;
+  gap: var(--fh-space-2);
+}
+
+.pagination-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--fh-space-3);
+  margin: var(--fh-space-4) 0;
+}

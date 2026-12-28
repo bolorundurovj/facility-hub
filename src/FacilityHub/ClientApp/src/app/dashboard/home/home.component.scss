@@ -1,0 +1,14 @@
+.welcome {
+  margin-top: var(--fh-space-4);
+  font-size: var(--fh-font-size-page-title);
+  text-align: end;
+
+  span {
+    color: var(--fh-colour-primary);
+    font-weight: bold;
+  }
+}
+
+.dashboard-cards {
+  margin-top: var(--fh-space-4);
+}

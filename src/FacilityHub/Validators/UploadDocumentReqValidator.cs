@@ -1,0 +1,24 @@
+﻿using FacilityHub.Extensions;
+using FacilityHub.Models.Request;
+using FluentValidation;
+
+namespace FacilityHub.Validators;
+
+public class UploadDocumentReqValidator : AbstractValidator<UploadDocumentReq>
+{
+    public UploadDocumentReqValidator()
+    {
+        RuleFor(x => x.Type)
+            .IsInEnum();
+
+        RuleFor(x => x.File)
+            .NotNull()
+            .WithMessage("A file is required.")
+            .Must(x => x?.Length > 0)
+            .WithMessage("Selected file must not be empty.")
+            .Must(x => x?.Length <= Config.MaxDocumentSize)
+            .WithMessage("Selected file is too large.")
+            .Must(x => x.HasAcceptedExtension(Config.AcceptedDocumentFileExtensions))
+            .WithMessage("Unsupported document format.");
+    }
+}

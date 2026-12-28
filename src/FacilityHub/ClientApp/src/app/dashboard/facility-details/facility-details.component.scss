@@ -1,0 +1,61 @@
+.facility-name {
+  margin-top: var(--fh-space-3);
+  font-weight: bold;
+  font-size: var(--fh-font-size-page-title);
+}
+
+.facility-address {
+  margin-top: var(--fh-space-2);
+  margin-bottom: var(--fh-space-3);
+  font-style: italic;
+  color: var(--fh-colour-text-muted);
+}
+
+.facility-image {
+  width: 100%;
+  height: 20rem;
+  object-fit: cover;
+}
+
+.facility-header-row {
+  display: flex;
+  align-items: center;
+
+  button {
+    margin-right: var(--fh-space-3);
+  }
+}
+
+.tenant {
+  font-size: var(--fh-font-size-help);
+
+  header {
+    font-size: var(--fh-font-size-section-title);
+    font-weight: bold;
+  }
+
+  div {
+    font-weight: bold;
+    margin-top: var(--fh-space-1);
+    margin-bottom: var(--fh-space-1);
+    margin-left: var(--fh-space-2);
+
+    span {
+      font-weight: normal;
+    }
+
+    &:last-child {
+      margin-bottom: var(--fh-space-4);
+    }
+  }
+}
+
+.tenant-action {
+  margin-top: var(--fh-space-4);
+}
+
+.popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--fh-space-2);
+}

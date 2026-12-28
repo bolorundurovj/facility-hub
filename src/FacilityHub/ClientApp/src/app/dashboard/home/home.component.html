@@ -1,0 +1,42 @@
+<div>
+  <c-header>
+    <h3 class="page-title">Dashboard</h3>
+  </c-header>
+
+  <div class="welcome">
+    @if (userName) {
+      Welcome, <span>{{ userName }}</span>
+    } @else {
+      Welcome
+    }
+  </div>
+
+  <c-container>
+    @if (isLoading) {
+      <div class="loading">
+        <c-spinner color="primary" variant="grow"></c-spinner>
+      </div>
+    }
+
+    @if (!isLoading && loadError) {
+      <c-callout color="danger" class="page-error">
+        <p>{{ loadError }}</p>
+        <button cButton color="primary" (click)="load()">Try again</button>
+      </c-callout>
+    }
+
+    @if (!isLoading && !loadError) {
+      <c-row class="dashboard-cards">
+        @for (card of cards; track card.title) {
+          <c-col [xs]="12" [sm]="12" [md]="6" [lg]="4" [xl]="4">
+            <fh-widget
+              [title]="card.title"
+              [value]="card.value"
+              [link]="card.link"
+            ></fh-widget>
+          </c-col>
+        }
+      </c-row>
+    }
+  </c-container>
+</div>

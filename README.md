@@ -1,0 +1,148 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/FacilityHub/ClientApp/src/assets/logo/white-transparent.svg">
+    <source media="(prefers-color-scheme: light)" srcset="src/FacilityHub/ClientApp/src/assets/logo/main-transparent.svg">
+    <img alt="Facility Hub logo" src="src/FacilityHub/ClientApp/src/assets/logo/main-transparent.svg" width="120">
+  </picture>
+</p>
+
+# Facility Hub
+
+[![Build](https://github.com/bolorundurowb/facility-hub/actions/workflows/build.yaml/badge.svg)](https://github.com/bolorundurowb/facility-hub/actions/workflows/build.yaml)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
+
+Facility Hub is a free and open-source web application for managing facilities. It gives owners, managers and tenants one place to keep track of properties, tenancies, documents and maintenance issues.
+
+## Features
+
+- **Facilities:** record the name, address and map location of each facility, and find them by name, address or role.
+- **People:** invite owners, managers and tenants by email address.
+- **Tenancies:** keep tenant contact details, tenancy periods and payment dates.
+- **Issues:** let tenants, owners and managers report problems with a priority and category, including on vacant facilities, then follow each one through validation, repair and closure, with a log of every change and a comment thread for the tenant, owners and managers. Lists can be searched and filtered by status, facility and filed date. Emails tell the right people when an issue changes status.
+- **Documents:** attach files such as tenancy agreements and evidence of an issue.
+- **Dashboard:** see totals for the facilities and issues linked to your account.
+
+## Technology
+
+| Part | Built with |
+| --- | --- |
+| API | ASP.NET Core and Entity Framework Core |
+| Web client | Angular and CoreUI |
+| Database | PostgreSQL with the PostGIS extension |
+| File storage | Cloudinary, local disk or S3-compatible storage |
+| Email | Mailgun, SMTP or log-only |
+| Error monitoring | Sentry (optional) |
+
+## Getting started
+
+### Requirements
+
+- The [.NET SDK](https://dotnet.microsoft.com/download) for the target framework in [`facilityhub.csproj`](src/FacilityHub/facilityhub.csproj)
+- A [Node.js](https://nodejs.org/) release supported by the Angular version in [`package.json`](src/FacilityHub/ClientApp/package.json). See the [Angular compatibility table](https://angular.dev/reference/versions).
+- PostgreSQL with PostGIS, or [Docker](https://www.docker.com/) to run it in a container
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/bolorundurowb/facility-hub.git
+cd facility-hub
+```
+
+### 2. Start a database
+
+If you do not already have PostgreSQL with PostGIS, start it with Docker:
+
+```sh
+docker run --name facility-hub-db -e POSTGRES_USER=facilityhub -e POSTGRES_PASSWORD=facilityhub -e POSTGRES_DB=facilityhub -p 5432:5432 -d postgis/postgis:16-3.4
+```
+
+These credentials are for local development only.
+
+### 3. Add your settings
+
+Copy `src/FacilityHub/.env.example` to `src/FacilityHub/.env` and fill in the values. Git ignores the `.env` file, so your settings stay on your computer.
+
+| Variable | Purpose | Example |
+| --- | --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL | `postgres://facilityhub:facilityhub@localhost:5432/facilityhub` |
+| `SECRET` | Key used to sign login tokens. Use a random value of at least 32 characters. | |
+| `FRONTEND_URL` | Address of the web client, used for links in emails and as the allowed browser origin for API requests | `https://localhost:44485` |
+| `SERVICE_EMAIL` | Address that emails are sent from | `no-reply@example.com` |
+| `STORAGE_PROVIDER` | File storage provider: `cloudinary` (default), `local` or `s3` | `cloudinary` |
+| `CLOUDINARY_URL` | Cloudinary account URL. Required when storage is Cloudinary. | `cloudinary://<key>:<secret>@<cloud-name>` |
+| `LOCAL_STORAGE_PATH` | Directory for uploaded files. Required when storage is local. | `/var/lib/facility-hub/uploads` |
+| `S3_BUCKET` | Bucket name. Required when storage is S3. | `facility-hub` |
+| `S3_REGION` | S3 region. Defaults to `us-east-1`. | `us-east-1` |
+| `S3_ACCESS_KEY` | S3 access key. Required when storage is S3. | |
+| `S3_SECRET_KEY` | S3 secret key. Required when storage is S3. | |
+| `S3_SERVICE_URL` | Custom S3 endpoint for MinIO, Cloudflare R2, DigitalOcean Spaces or Backblaze B2. Leave empty for AWS. | `http://localhost:9000` |
+| `S3_FORCE_PATH_STYLE` | Use path-style S3 URLs. Defaults to true when `S3_SERVICE_URL` is set. | `true` |
+| `EMAIL_PROVIDER` | Email provider: `mailgun` (default), `smtp` or `log` | `mailgun` |
+| `MAILGUN_DOMAIN` | Mailgun sending domain. Required when email is Mailgun. | `mg.example.com` |
+| `MAILGUN_API_KEY` | Mailgun API key. Required when email is Mailgun. | |
+| `SMTP_HOST` | SMTP server host name. Required when email is SMTP. | `localhost` |
+| `SMTP_PORT` | SMTP server port. Defaults to `587`. | `587` |
+| `SMTP_USERNAME` | SMTP user name, if the server needs one | |
+| `SMTP_PASSWORD` | SMTP password, if the server needs one | |
+| `SMTP_USE_SSL` | Use TLS for SMTP. Defaults to `true`. | `true` |
+| `SENTRY_DSN` | Sentry project address. Leave it empty to turn Sentry off. | |
+
+The application checks the settings for the active storage and email providers when it starts, and stops with a message if any required value is missing.
+
+Until storage is configured, document uploads fail. Until email is configured, invitation, password-reset and issue-status emails cannot be sent. For local evaluation you can set `STORAGE_PROVIDER=local` and `EMAIL_PROVIDER=log`. Log-only email writes each message to the application log instead of sending it.
+
+Existing deployments that already set `CLOUDINARY_URL`, `MAILGUN_DOMAIN` and `MAILGUN_API_KEY` keep using Cloudinary and Mailgun.
+
+See [SELF_HOSTING.md](SELF_HOSTING.md) for the provider settings in one place.
+
+### 4. Run the application
+
+```sh
+dotnet dev-certs https --trust
+dotnet run --project src/FacilityHub
+```
+
+The first run also installs the web client's packages, so it takes longer. The API applies any outstanding database migrations when it starts.
+
+| Address | What it serves |
+| --- | --- |
+| `https://localhost:44485` | Web client |
+| `http://localhost:5276/swagger` | API documentation |
+
+If the web client does not start by itself, run `npm start` in `src/FacilityHub/ClientApp`.
+
+## Run with Docker
+
+The image contains both the API and the web client. You need to provide a database.
+
+```sh
+docker build -t facility-hub .
+docker run --env-file src/FacilityHub/.env -p 8080:80 facility-hub
+```
+
+Then open `http://localhost:8080`. Inside a container, `localhost` means the container itself. If the database runs on your computer, use `host.docker.internal` as the host name in `DATABASE_URL` with Docker Desktop.
+
+Use HTTPS in front of the container for any public deployment.
+
+## Project structure
+
+```text
+src/FacilityHub/
+  ClientApp/      Angular web client
+  Controllers/    API endpoints
+  DataContext/    Entity Framework Core context and configuration
+  Migrations/     Database migrations
+  Models/         Domain models, requests, responses and validators
+  Services/       Business logic and external services
+  Templates/      Email templates
+```
+
+## Contributing
+
+Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) before you start, and follow the [code of conduct](CODE_OF_CONDUCT.md). Coding agents should also read [AGENTS.md](AGENTS.md).
+
+Please report security problems privately, as described in the [security policy](SECURITY.md).
+
+## Licence
+
+Facility Hub is available under the [GNU Affero General Public License v3.0](LICENSE). If you run a modified version for other people over a network, you must offer them its source code.

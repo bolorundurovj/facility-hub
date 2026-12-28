@@ -1,0 +1,26 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: var(--fh-space-5) var(--fh-space-3);
+  background-color: var(--fh-colour-surface-muted);
+
+  .box {
+    background-color: var(--fh-colour-surface);
+    border-radius: var(--fh-radius-card);
+    padding: var(--fh-space-4);
+    max-width: 400px;
+    width: 100%;
+    border: 1px solid var(--fh-colour-border);
+
+    .logo {
+      text-align: center;
+      margin-bottom: var(--fh-space-3);
+
+      img {
+        height: 6rem;
+      }
+    }
+  }
+}
