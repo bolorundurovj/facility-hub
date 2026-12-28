@@ -244,6 +244,36 @@ namespace FacilityHub.Migrations
                     b.ToTable("Issues");
                 });
 
+            modelBuilder.Entity("FacilityHub.Models.Data.IssueComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("uuid_generate_v4()");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("IssueId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("IssueId");
+
+                    b.ToTable("IssueComments");
+                });
+
             modelBuilder.Entity("FacilityHub.Models.Data.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -429,6 +459,25 @@ namespace FacilityHub.Migrations
                     b.Navigation("Filer");
                 });
 
+            modelBuilder.Entity("FacilityHub.Models.Data.IssueComment", b =>
+                {
+                    b.HasOne("FacilityHub.Models.Data.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FacilityHub.Models.Data.Issue", "Issue")
+                        .WithMany("Comments")
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Issue");
+                });
+
             modelBuilder.Entity("FacilityHub.Models.Data.Tenant", b =>
                 {
                     b.HasOne("FacilityHub.Models.Data.User", "CreatedBy")
@@ -485,6 +534,8 @@ namespace FacilityHub.Migrations
 
             modelBuilder.Entity("FacilityHub.Models.Data.Issue", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Documents");
                 });
 

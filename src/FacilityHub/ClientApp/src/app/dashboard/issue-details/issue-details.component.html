@@ -181,6 +181,51 @@
       </c-container>
       <c-container>
         <c-header>
+          <h5 class="section-title">Comments</h5>
+        </c-header>
+        @if (!comments.length) {
+          <c-callout color="secondary" class="empty-state">
+            No comments have been added to this issue. Add a comment to start the conversation.
+          </c-callout>
+        }
+        @if (comments.length) {
+          <div class="comments">
+            @for (comment of comments; track comment.id) {
+              <div class="comment">
+                <div class="comment-meta">
+                  <span>{{ comment.authorName || 'Unknown' }}</span>
+                  <span>{{ comment.createdAt | fhDate: true }}</span>
+                </div>
+                <div class="comment-body">{{ comment.body }}</div>
+              </div>
+            }
+          </div>
+        }
+        <form cForm class="comment-form">
+          @if (commentError) {
+            <c-alert color="danger">
+              {{ commentError }}
+            </c-alert>
+          }
+          <div class="mb-3">
+            <label cLabel for="issue-comment">Add a comment</label>
+            <textarea id="issue-comment" cFormControl
+              rows="3"
+              name="issue-comment"
+              [(ngModel)]="commentBody"></textarea>
+          </div>
+          <button cButton
+            type="button"
+            color="primary"
+            [disabled]="isAddingComment || !commentBody.trim()"
+            (click)="addComment()">
+            <svg [cIcon]="icons.cilNoteAdd" aria-hidden="true"></svg>
+            Add comment
+          </button>
+        </form>
+      </c-container>
+      <c-container>
+        <c-header>
           <h5 class="section-title">Logs</h5>
         </c-header>
         @if (!logs.length) {

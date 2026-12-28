@@ -21,6 +21,7 @@ describe('IssueDetailsComponent', () => {
     vi.spyOn(issues, 'getOne').mockResolvedValue(anIssue());
     vi.spyOn(issues, 'getOneDocuments').mockResolvedValue([ aDocument('d1'), aDocument('d2') ]);
     vi.spyOn(issues, 'getOneLogs').mockResolvedValue([ { transitionedTo: IssueStatus.FILED, loggedAt: '2026-12-01T10:00:00Z' } ]);
+    vi.spyOn(issues, 'getOneComments').mockResolvedValue([]);
   });
 
   const open = async (userId: string, status = IssueStatus.FILED) => {
@@ -47,7 +48,29 @@ describe('IssueDetailsComponent', () => {
     expect(issues.getOne).toHaveBeenCalledWith('i1');
     expect(component.documents).toHaveLength(2);
     expect(component.logs).toHaveLength(1);
+    expect(issues.getOneComments).toHaveBeenCalledWith('i1');
     expect(harness.routeNativeElement?.textContent).toContain('ISS-001');
+  });
+
+  it('shows comments and adds a new one', async () => {
+    vi.mocked(issues.getOneComments).mockResolvedValue([
+      { id: 'c1', body: 'The leak started this morning.', authorName: 'Ada Lovelace', createdAt: '2026-12-01T10:00:00Z' },
+    ]);
+    const added = { id: 'c2', body: 'We will send a plumber.', authorName: 'Mary Manager', createdAt: '2026-12-01T11:00:00Z' };
+    const addComment = vi.spyOn(issues, 'addComment').mockResolvedValue(added);
+    const showSuccess = vi.spyOn(TestBed.inject(NotificationService), 'showSuccess');
+    const component = await open('manager-1');
+
+    expect(component.comments).toHaveLength(1);
+    expect(harness.routeNativeElement?.textContent).toContain('The leak started this morning.');
+
+    component.commentBody = '  We will send a plumber.  ';
+    await component.addComment();
+
+    expect(addComment).toHaveBeenCalledWith('i1', 'We will send a plumber.');
+    expect(component.comments.map(comment => comment.id)).toEqual([ 'c1', 'c2' ]);
+    expect(component.commentBody).toBe('');
+    expect(showSuccess).toHaveBeenCalledWith('Comment added');
   });
 
   describe('actions offered', () => {

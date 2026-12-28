@@ -51,6 +51,13 @@ export interface IssueRes {
   canManage?: boolean;
 }
 
+export interface IssueCommentRes {
+  id: string;
+  body: string;
+  authorName?: string;
+  createdAt: string;
+}
+
 export interface DocumentUploadPayload {
   type?: DocumentType,
   file?: any;

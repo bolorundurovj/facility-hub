@@ -22,6 +22,7 @@ describe('IssuesService', () => {
     [ 'getOne', () => service.getOne('i1'), `${api}/i1` ],
     [ 'getOneDocuments', () => service.getOneDocuments('i1'), `${api}/i1/documents` ],
     [ 'getOneLogs', () => service.getOneLogs('i1'), `${api}/i1/logs` ],
+    [ 'getOneComments', () => service.getOneComments('i1'), `${api}/i1/comments` ],
   ])('%s sends a GET to the right URL', async (_, call, url) => {
     const promise = call();
     const req = http.expectOne(url);
@@ -67,6 +68,16 @@ describe('IssuesService', () => {
     expect(body.get('type')).toBe('IssueEvidence');
     expect((body.get('file') as File).name).toBe('leak.jpg');
     req.flush({});
+  });
+
+  it('addComment posts the comment body', async () => {
+    const promise = service.addComment('i1', 'We will send a plumber.');
+    const req = http.expectOne(`${api}/i1/comments`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ body: 'We will send a plumber.' });
+    req.flush({ id: 'c1' });
+
+    await expect(promise).resolves.toEqual({ id: 'c1' });
   });
 
   it('deleteDocument sends a DELETE for the document', async () => {

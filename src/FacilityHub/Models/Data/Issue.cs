@@ -35,6 +35,8 @@ public class Issue : Entity
 
     public List<IssueLogEntry> Log { get; private set; } = [];
 
+    public List<IssueComment> Comments { get; private set; } = [];
+
     public Tenant? FiledBy { get; private set; }
 
     public User? Filer { get; private set; }
@@ -69,11 +71,19 @@ public class Issue : Entity
         Status = IssueStatus.Filed;
         FiledAt = DateTimeOffset.Now;
         Documents = [];
+        Comments = [];
         Code = ShortId.Generate(GenOptions);
         Log = [new(null, Status, null)];
     }
 
     public void AddDocument(Document document) => Documents.Add(document);
+
+    public IssueComment AddComment(User author, string body)
+    {
+        var comment = new IssueComment(this, author, body);
+        Comments.Add(comment);
+        return comment;
+    }
 
     public void ChangePriority(IssuePriority priority) => Priority = priority;
 
