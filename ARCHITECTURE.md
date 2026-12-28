@@ -45,7 +45,7 @@ All API controllers inherit from `ApiController` and map cleanly to the main dom
 | --- | --- |
 | `AuthController` | Registration, sign-in, forgot-password and password reset |
 | `UsersController` | Current user profile and password updates |
-| `FacilitiesController` | Creating and viewing facilities, managing tenants, documents and facility-scoped issues |
+| `FacilitiesController` | Creating, viewing, editing and archiving facilities, managing owners and managers, tenants, documents and facility-scoped issues |
 | `InvitationsController` | Sending and responding to owner, manager and tenant invitations |
 | `IssuesController` | Viewing issues, transitioning issue status, and listing or adding comments |
 | `StatisticsController` | Dashboard summary counts for the signed-in user |
@@ -85,7 +85,9 @@ Validated ──► RepairScheduled ──► Repaired ──► Closed
 - Once an issue is marked repaired, the tenant it was filed against can close it. If the facility had no tenant when the issue was filed, an owner or manager can close it.
 - The tenant who filed the issue can instead reopen a repaired issue. The issue returns to `Filed`, the tenant's reason is recorded in the log, and managers can validate and schedule it again.
 - Status-change emails name the facility and issue code, state the new status and link to the issue. Filing notifies managers and owners. Validation, repair scheduling and marking as repaired notify the user who filed the issue and the tenant it was filed against. Closing confirms to those people and notifies managers and owners. The person who made the change is not emailed, except for the close confirmation. A failed email does not undo the status change.
-- Managers and owners invite contributors, set or replace the tenant, and manage facility documents. A tenant cannot do those things.
+- Managers and owners invite contributors, set or replace the tenant, manage facility documents, edit facility details and remove managers. A tenant cannot do those things.
+- Only an owner can archive a facility, remove an owner or demote an owner to manager. Those actions fail if the facility has no owner, and they cannot leave a facility without an owner.
+- Archived facilities keep their issues and documents, but they are omitted from the default facility lists and dashboard counts.
 - An invitation can be claimed only by an account whose email address matches the invited address. Replacing a tenant expires any unclaimed tenant invitation for the previous address.
 - Invitation emails include the invitation ID, claim token, expiry time and instructions for claiming. A tenant without an account is sent that email when they are set on a facility. Re-inviting an address that has already claimed the invitation is rejected.
 
