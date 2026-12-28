@@ -115,6 +115,7 @@ namespace FacilityHub.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<Guid?>("TenantId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -321,6 +322,9 @@ namespace FacilityHub.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<List<TenancyHistory>>("History")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -334,12 +338,23 @@ namespace FacilityHub.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<Guid?>("PreviousFacilityId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("PreviousFacilityId");
 
                     b.HasIndex("UserId");
 
@@ -524,6 +539,11 @@ namespace FacilityHub.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("FacilityHub.Models.Data.Facility", null)
+                        .WithMany("PreviousTenants")
+                        .HasForeignKey("PreviousFacilityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("FacilityHub.Models.Data.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId");
@@ -568,6 +588,8 @@ namespace FacilityHub.Migrations
                     b.Navigation("Documents");
 
                     b.Navigation("Issues");
+
+                    b.Navigation("PreviousTenants");
                 });
 
             modelBuilder.Entity("FacilityHub.Models.Data.Issue", b =>
