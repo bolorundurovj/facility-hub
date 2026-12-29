@@ -13,7 +13,7 @@ This guideline keeps Facility Hub screens consistent. Use it when you add or cha
 
 Build on the logo colours: indigo `#2C228C` and teal `#1FA79A`. Name colours by purpose.
 
-The client has a light and a dark theme. People choose Light, Dark or System with the theme switcher in the sidebar, the phone header and the sign-in pages, and the choice is remembered on that device. Each token in `_tokens.scss` has a light value on `:root` and a dark value under `[data-fh-theme='dark']`, so a component that uses tokens works in both themes without extra rules. Check every new screen in both themes.
+The client has a light and a dark theme. People switch between Light, Dark and System with the theme button in the sidebar, the phone header, the sign-in pages and the landing page. Each press moves to the next mode, and the choice is remembered on that device. Each token in `_tokens.scss` has a light value on `:root` and a dark value under `[data-fh-theme='dark']`, so a component that uses tokens works in both themes without extra rules. Check every new screen in both themes.
 
 | Token | Use |
 | --- | --- |
